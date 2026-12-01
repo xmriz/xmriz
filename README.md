@@ -1,78 +1,108 @@
-<!-- 👋 Typing Intro -->
-<p align="center">
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Satisfy&size=50&pause=1000&color=000000&background=FFFFFF&center=true&vCenter=true&random=false&width=900&height=80&lines=Ahmad+Rizki;amriz" alt="Typing header" />
-  </a>
-</p>
+# ──────────────────────────────────────────────────────────────────────────
+# .github/workflows/profile-assets.yml
+#
+# Satu workflow untuk SEMUA gambar dinamis di README profil:
+#   - github-snake.svg / github-snake-dark.svg   (animasi snake)
+#   - stats.svg / stats-dark.svg                  (kartu GitHub stats)
+#   - top-langs.svg / top-langs-dark.svg          (kartu top languages)
+#
+# Semua file ditulis ke folder dist/, lalu folder itu di-push ke branch
+# `output`. README mengambil gambar dari:
+#   https://raw.githubusercontent.com/xmriz/xmriz/output/<nama-file>.svg
+#
+# PENTING: hapus workflow snake yang lama (yang menghasilkan snake.svg).
+# Langkah deploy di bawah MENIMPA seluruh isi branch `output`, jadi kalau
+# dua workflow jalan, keduanya akan saling menghapus file satu sama lain.
+# ──────────────────────────────────────────────────────────────────────────
 
-<p align="center">
-  <em>
-    Hi there! I'm a lifelong learner passionate about full-stack web development, IoT, machine learning, and mobile development.
-    Explore my portfolio for a glimpse into my journey and projects at the cutting edge of technology!
-  </em>
-</p>
+name: Generate profile assets
 
----
+on:
+  # Jalan otomatis tiap 12 jam (waktu UTC).
+  schedule:
+    - cron: "0 */12 * * *"
+  # Tombol "Run workflow" manual di tab Actions — pakai untuk run pertama.
+  workflow_dispatch:
+  # Ikut jalan setiap ada push ke main (misal setelah README diubah).
+  push:
+    branches: [main]
 
-<!-- 😄 Profile & Socials -->
-<img align="right" height="200" src="https://amriz.netlify.app/cartoon.svg" alt="Cartoon avatar" />
+# Izin menulis diperlukan untuk push ke branch `output`.
+permissions:
+  contents: write
 
-![Profile views](https://komarev.com/ghpvc/?username=xmriz&style=for-the-badge)
+# Kalau ada dua run bersamaan, yang lama dibatalkan supaya push tidak bentrok.
+concurrency:
+  group: profile-assets
+  cancel-in-progress: true
 
-<br/>
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
-<div align="left">
-  <a href="https://instagram.com/xmriz" target="_blank">
-    <img src="https://img.shields.io/static/v1?message=Instagram&logo=instagram&label=&color=E4405F&logoColor=white&labelColor=&style=for-the-badge" height="35" alt="Instagram" />
-  </a>
-  <a href="mailto:amrizdev@gmail.com" target="_blank">
-    <img src="https://img.shields.io/static/v1?message=Gmail&logo=gmail&label=&color=D14836&logoColor=white&labelColor=&style=for-the-badge" height="35" alt="Gmail" />
-  </a>
-  <a href="https://linkedin.com/in/xmriz" target="_blank">
-    <img src="https://img.shields.io/static/v1?message=LinkedIn&logo=linkedin&label=&color=0077B5&logoColor=white&labelColor=&style=for-the-badge" height="35" alt="LinkedIn" />
-  </a>
-</div>
+    steps:
+      # ── 1. Snake ────────────────────────────────────────────────────────
+      # Membaca grafik kontribusi dan membuat animasi snake.
+      # `?palette=github-dark` = warna kotak yang pas untuk dark mode.
+      - name: Generate snake
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg
+            dist/github-snake-dark.svg?palette=github-dark
 
-<br clear="both" />
+      # ── 2. Kartu stats ──────────────────────────────────────────────────
+      # Pengganti github-readme-stats.vercel.app (instance publiknya sudah
+      # tidak dirawat & sering kena rate limit). Kartu dibuat di sini memakai
+      # GITHUB_TOKEN bawaan, hasilnya file SVG statis.
+      #   show_icons          → ikon di tiap baris
+      #   include_all_commits → hitung semua commit, bukan cuma tahun ini
+      #   hide_border         → tanpa bingkai, menyatu dengan halaman
+      #   bg_color=00000000   → background transparan
+      - name: Stats card (light)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&hide_border=true&bg_color=00000000&theme=default
+          path: dist/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
 
----
+      - name: Stats card (dark)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&hide_border=true&bg_color=00000000&theme=github_dark
+          path: dist/stats-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-### 🛠️ Tech Stack
+      # ── 3. Kartu top languages ──────────────────────────────────────────
+      #   layout=compact → bar warna + legenda ringkas
+      #   langs_count=8  → tampilkan 8 bahasa teratas
+      #   Mau menyembunyikan bahasa tertentu? tambahkan mis. &hide=html,css
+      - name: Top languages card (light)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&hide_border=true&bg_color=00000000&theme=default
+          path: dist/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-<div align="left">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" height="30" alt="JavaScript" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" height="30" alt="TypeScript" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" height="30" alt="Python" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" height="30" alt="C++" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" height="30" alt="C" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" height="30" alt="Java" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/haskell/haskell-original.svg" height="30" alt="Haskell" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg" height="30" alt="PHP" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg" height="30" alt="Dart" />
-</div>
+      - name: Top languages card (dark)
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&hide_border=true&bg_color=00000000&theme=github_dark
+          path: dist/top-langs-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
 
----
-
-### 📈 GitHub Activity
-
-<div align="center">
-  <img
-    src="https://github-readme-activity-graph.vercel.app/graph?username=xmriz&radius=16&theme=github-dark&area=true&order=5&custom_title=Contribution%20Graph"
-    height="300"
-    alt="Contribution graph"
-  />
-</div>
-
----
-
-### 🐍 Contribution Snake
-
-<img src="https://raw.githubusercontent.com/xmriz/xmriz/output/snake.svg" alt="Snake animation" />
+      # ── 4. Push semua file ke branch `output` ───────────────────────────
+      # Isi branch `output` diganti seluruhnya dengan isi folder dist/.
+      - name: Push assets to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
